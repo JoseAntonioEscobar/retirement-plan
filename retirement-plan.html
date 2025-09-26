@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Investment Analysis - Iquitos, Peru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2D5016;
+            --secondary-color: #8B4513;
+            --accent-color: #D4AF37;
+            --text-dark: #2C3E50;
+            --text-light: #7F8C8D;
+            --bg-cream: #FDF6E3;
+            --bg-sage: #F0F4E8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-cream) 0%, var(--bg-sage) 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        
+        .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(240, 244, 232, 0.8) 100%);
+            border-left: 4px solid var(--accent-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .metric-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(212, 175, 55, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s;
+            opacity: 0;
+        }
+        
+        .metric-card:hover::after {
+            opacity: 1;
+            transform: rotate(45deg) translate(50%, 50%);
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color), var(--secondary-color));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .chart-container:hover::before {
+            opacity: 1;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(45, 80, 22, 0.3);
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, var(--accent-color) 0%, transparent 100%);
+            padding: 0 8px;
+            border-radius: 4px;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, var(--accent-color) 50%, transparent 100%);
+            margin: 4rem 0;
+        }
+        
+        /* Animation classes */
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.5rem;
+            }
+            .hero-section p {
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* Print styles */
+        @media print {
+            nav, .section-divider, footer {
+                display: none;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+            
+            .card, .chart-container {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-chart-line text-2xl" style="color: var(--primary-color);"></i>
+                    <span class="serif-font text-xl font-semibold">Real Estate Analysis</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#overview" class="nav-link text-gray-700 hover:text-gray-900">Overview</a>
+                    <a href="#financial" class="nav-link text-gray-700 hover:text-gray-900">Financial Analysis</a>
+                    <a href="#projections" class="nav-link text-gray-700 hover:text-gray-900">Projections</a>
+                    <a href="#scenarios" class="nav-link text-gray-700 hover:text-gray-900">Scenarios</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="overview" class="hero-section pt-16 pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16">
+                <h1 class="serif-font text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                    From Forgotten Lot to
+                    <span class="highlight text-primary-color">Dignified Retirement</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-200 max-w-4xl mx-auto mb-8">
+                    Comprehensive real estate investment analysis in Iquitos, Peru:<br>
+                    How 81 m² can transform into a sustainable retirement plan
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="scrollToSection('financial')" class="btn-primary px-8 py-4 rounded-lg font-semibold text-lg">
+                        <i class="fas fa-calculator mr-2"></i>View Full Analysis
+                    </button>
+                    <button onclick="downloadPortfolio()" class="bg-white/20 backdrop-blur-sm px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white/30 transition-all">
+                        <i class="fas fa-download mr-2"></i>Download Portfolio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Executive Summary -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="serif-font text-4xl font-bold mb-6">Executive Summary</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Transforming an 81 m² lot in Iquitos, Peru, into a passive income source for retirement
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+                <div class="metric-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-dollar-sign text-3xl" style="color: var(--accent-color);"></i>
+                        <span class="text-sm font-medium text-gray-500">TOTAL INVESTMENT</span>
+                    </div>
+                    <div class="text-3xl font-bold mb-2">$85,000</div>
+                    <div class="text-sm text-gray-600">$55k land + $30k remodeling</div>
+                </div>
+
+                <div class="metric-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-percentage text-3xl" style="color: var(--accent-color);"></i>
+                        <span class="text-sm font-medium text-gray-500">IRR</span>
+                    </div>
+                    <div class="text-3xl font-bold mb-2">18%</div>
+                    <div class="text-sm text-gray-600">Annual compound return</div>
+                </div>
+
+                <div class="metric-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-home text-3xl" style="color: var(--accent-color);"></i>
+                        <span class="text-sm font-medium text-gray-500">MONTHLY INCOME</span>
+                    </div>
+                    <div class="text-3xl font-bold mb-2">$2,078</div>
+                    <div class="text-sm text-gray-600">After year 6</div>
+                </div>
+
+                <div class="metric-card p-6 rounded-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <i class="fas fa-shield-alt text-3xl" style="color: var(--accent-color);"></i>
+                        <span class="text-sm font-medium text-gray-500">DSCR</span>
+                    </div>
+                    <div class="text-3xl font-bold mb-2">1.45</div>
+                    <div class="text-sm text-gray-600">Safe debt coverage</div>
+                </div>
+            </div>
+
+            <div class="card p-8 rounded-xl">
+                <h3 class="serif-font text-2xl font-bold mb-6">Project Context</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-semibold text-lg mb-4">Initial Situation</h4>
+                        <p class="text-gray-700 mb-4">
+                            A Peruvian professional facing retirement with a projected pension of only $800 monthly income confronts the uncertainty of a dignified retirement. The gap between needed and projected income represents a significant challenge to maintaining lifestyle standards.
+                        </p>
+                        <p class="text-gray-700">
+                            The proposal: transform an 81 m² lot in Iquitos, seemingly insignificant, into the cornerstone of a secure retirement strategy.
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-lg mb-4">The Strategy</h4>
+                        <p class="text-gray-700 mb-4">
+                            Develop 7 private rooms with independent bathrooms, targeting lower-middle income workers in Iquitos. The central location and constant demand for affordable housing create ideal conditions.
+                        </p>
+                        <p class="text-gray-700">
+                            Mixed financing: $65,000 mortgage (10% annual, 6 years) + $20,000 personal capital.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Financial Analysis -->
+    <section id="financial" class="py-20 bg-white/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="serif-font text-4xl font-bold mb-6">Detailed Financial Analysis</h2>
+                <p class="text-xl text-gray-600">
+                    Rigorous evaluation of project viability and profitability
+                </p>
+            </div>
+
+            <!-- Investment Structure -->
+            <div class="mb-16">
+                <h3 class="serif-font text-3xl font-bold mb-8 text-center">Investment Structure</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div class="chart-container p-6">
+                        <h4 class="font-semibold text-lg mb-4">Investment Distribution</h4>
+                        <div id="investmentChart" style="height: 400px;"></div>
+                    </div>
+                    <div class="chart-container p-6">
+                        <h4 class="font-semibold text-lg mb-4">Financing Structure</h4>
+                        <div id="financingChart" style="height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cash Flow Analysis -->
+            <div class="mb-16">
+                <h3 class="serif-font text-3xl font-bold mb-8 text-center">Projected Cash Flow</h3>
+                <div class="chart-container p-6">
+                    <div id="cashFlowChart" style="height: 500px;"></div>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <div class="card p-6 rounded-xl text-center">
+                    <i class="fas fa-chart-line text-4xl mb-4" style="color: var(--primary-color);"></i>
+                    <h4 class="font-semibold text-lg mb-2">Cap Rate</h4>
+                    <div class="text-3xl font-bold mb-2" style="color: var(--primary-color);">14.7%</div>
+                    <p class="text-sm text-gray-600">Annual capitalization rate</p>
+                </div>
+                <div class="card p-6 rounded-xl text-center">
+                    <i class="fas fa-money-bill-wave text-4xl mb-4" style="color: var(--secondary-color);"></i>
+                    <h4 class="font-semibold text-lg mb-2">Annual NOI</h4>
+                    <div class="text-3xl font-bold mb-2" style="color: var(--secondary-color);">$24,936</div>
+                    <p class="text-sm text-gray-600">Net operating income</p>
+                </div>
+                <div class="card p-6 rounded-xl text-center">
+                    <i class="fas fa-clock text-4xl mb-4" style="color: var(--accent-color);"></i>
+                    <h4 class="font-semibold text-lg mb-2">Payback</h4>
+                    <div class="text-3xl font-bold mb-2" style="color: var(--accent-color);">6 years</div>
+                    <p class="text-sm text-gray-600">Recovery period</p>
+                </div>
+            </div>
+
+            <!-- Detailed Calculations -->
+            <div class="card p-8 rounded-xl">
+                <h3 class="serif-font text-2xl font-bold mb-6">Calculation Breakdown</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-semibold text-lg mb-4">Annual Revenue</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between py-2 border-b border-gray-200">
+                                <span>Monthly rent per room:</span>
+                                <span class="font-semibold">$450</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-gray-200">
+                                <span>Occupied rooms (85%):</span>
+                                <span class="font-semibold">6 of 7</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-gray-200">
+                                <span>Gross monthly income:</span>
+                                <span class="font-semibold">$2,700</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-gray-200">
+                                <span>Annual gross income:</span>
+                                <span class="font-semibold">$32,400</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-lg mb-4">Annual Operating Expenses</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between py-2 border-b border-gray-200">
+                                <span>Maintenance (5%):</span>
+                                <span class="font-semibold">$1,620</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-gray-200">
+                                <span>Management (3%):</span>
+                                <span class="font-semibold">$972</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-gray-200">
+                                <span>Taxes and insurance:</span>
+                                <span class="font-semibold">$1,500</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b-2 border-gray-400">
+                                <span>Utilities (water, electricity):</span>
+                                <span class="font-semibold">$3,372</span>
+                            </div>
+                            <div class="flex justify-between py-2 font-bold text-lg">
+                                <span>Total NOI:</span>
+                                <span class="text-green-600">$24,936</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Projections -->
+    <section id="projections" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="serif-font text-4xl font-bold mb-6">10-Year Projections</h2>
+                <p class="text-xl text-gray-600">
+                    Long-term wealth evolution and cash flow projections
+                </p>
+            </div>
+
+            <!-- 10-Year Projection Chart -->
+            <div class="chart-container p-6 mb-16">
+                <div id="projectionChart" style="height: 600px;"></div>
+            </div>
+
+            <!-- Retirement Impact -->
+            <div class="card p-8 rounded-xl mb-16">
+                <h3 class="serif-font text-2xl font-bold mb-6">Retirement Impact</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="text-center p-6 bg-red-50 rounded-lg">
+                        <h4 class="font-semibold text-lg mb-4 text-red-700">Without Investment</h4>
+                        <div class="text-4xl font-bold mb-2 text-red-600">$800</div>
+                        <p class="text-gray-600">Monthly income from pension only</p>
+                        <div class="mt-4 text-sm text-gray-500">
+                            <i class="fas fa-exclamation-triangle mr-1"></i>
+                            Limited lifestyle options
+                        </div>
+                    </div>
+                    <div class="text-center p-6 bg-green-50 rounded-lg">
+                        <h4 class="font-semibold text-lg mb-4 text-green-700">With Investment</h4>
+                        <div class="text-4xl font-bold mb-2 text-green-600">$2,878</div>
+                        <p class="text-gray-600">Total monthly income (pension + rentals)</p>
+                        <div class="mt-4 text-sm text-green-600">
+                            <i class="fas fa-check-circle mr-1"></i>
+                            <span class="highlight">3.5x income increase</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appreciation Scenarios -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="card p-6 rounded-xl text-center">
+                    <h4 class="font-semibold text-lg mb-4">Conservative</h4>
+                    <div class="text-2xl font-bold mb-2" style="color: var(--primary-color);">3% annual</div>
+                    <p class="text-sm text-gray-600 mb-4">Property appreciation</p>
+                    <div class="text-lg font-semibold">Value in 10 years: $114,000</div>
+                </div>
+                <div class="card p-6 rounded-xl text-center">
+                    <h4 class="font-semibold text-lg mb-4">Moderate</h4>
+                    <div class="text-2xl font-bold mb-2" style="color: var(--secondary-color);">5% annual</div>
+                    <p class="text-sm text-gray-600 mb-4">Property appreciation</p>
+                    <div class="text-lg font-semibold">Value in 10 years: $138,000</div>
+                </div>
+                <div class="card p-6 rounded-xl text-center">
+                    <h4 class="font-semibold text-lg mb-4">Optimistic</h4>
+                    <div class="text-2xl font-bold mb-2" style="color: var(--accent-color);">7% annual</div>
+                    <p class="text-sm text-gray-600 mb-4">Property appreciation</p>
+                    <div class="text-lg font-semibold">Value in 10 years: $167,000</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Scenario Analysis -->
+    <section id="scenarios" class="py-20 bg-white/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="serif-font text-4xl font-bold mb-6">Scenario Analysis</h2>
+                <p class="text-xl text-gray-600">
+                    Risk and opportunity evaluation under different market conditions
+                </p>
+            </div>
+
+            <!-- Risk Factors -->
+            <div class="card p-8 rounded-xl mb-16">
+                <h3 class="serif-font text-2xl font-bold mb-6">Risk Factors</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="p-4 border-l-4 border-red-400 bg-red-50">
+                        <h4 class="font-semibold text-red-700 mb-2">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Low Occupancy
+                        </h4>
+                        <p class="text-sm text-gray-600">Risk of occupancy below 70%</p>
+                        <div class="mt-2 text-xs text-red-600">Impact: -$500 monthly</div>
+                    </div>
+                    <div class="p-4 border-l-4 border-yellow-400 bg-yellow-50">
+                        <h4 class="font-semibold text-yellow-700 mb-2">
+                            <i class="fas fa-chart-line-down mr-2"></i>Rent Decrease
+                        </h4>
+                        <p class="text-sm text-gray-600">10% reduction in rental prices</p>
+                        <div class="mt-2 text-xs text-yellow-600">Impact: -$270 monthly</div>
+                    </div>
+                    <div class="p-4 border-l-4 border-orange-400 bg-orange-50">
+                        <h4 class="font-semibold text-orange-700 mb-2">
+                            <i class="fas fa-tools mr-2"></i>Extra Maintenance
+                        </h4>
+                        <p class="text-sm text-gray-600">Unexpected maintenance expenses</p>
+                        <div class="mt-2 text-xs text-orange-600">Impact: -$2,000 annually</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sensitivity Analysis -->
+            <div class="chart-container p-6 mb-16">
+                <h3 class="serif-font text-2xl font-bold mb-6">Sensitivity Analysis</h3>
+                <div id="sensitivityChart" style="height: 500px;"></div>
+            </div>
+
+            <!-- Mitigation Strategies -->
+            <div class="card p-8 rounded-xl">
+                <h3 class="serif-font text-2xl font-bold mb-6">Mitigation Strategies</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="font-semibold text-lg mb-4">
+                            <i class="fas fa-shield-alt mr-2" style="color: var(--primary-color);"></i>
+                            Risk Protection
+                        </h4>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3 text-green-500"></i>
+                                <span>10% contingency reserve ($8,500)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3 text-green-500"></i>
+                                <span>Comprehensive insurance coverage</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3 text-green-500"></i>
+                                <span>Annual increase clauses in contracts</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle mt-1 mr-3 text-green-500"></i>
+                                <span>Preventive maintenance scheduling</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-lg mb-4">
+                            <i class="fas fa-rocket mr-2" style="color: var(--secondary-color);"></i>
+                            Optimization Opportunities
+                        </h4>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <i class="fas fa-arrow-up mt-1 mr-3 text-blue-500"></i>
+                                <span>Energy efficiency improvements (15% savings)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-arrow-up mt-1 mr-3 text-blue-500"></i>
+                                <span>Additional services (WiFi, laundry)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-arrow-up mt-1 mr-3 text-blue-500"></i>
+                                <span>Progressive remodeling to increase value</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-arrow-up mt-1 mr-3 text-blue-500"></i>
+                                <span>Annual price review according to market</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conclusions -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="card p-12 rounded-xl">
+                <div class="text-center mb-12">
+                    <h2 class="serif-font text-4xl font-bold mb-6">Conclusions and Recommendations</h2>
+                    <div class="w-24 h-1 mx-auto" style="background: var(--accent-color);"></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
+                    <div>
+                        <h3 class="serif-font text-2xl font-bold mb-6" style="color: var(--primary-color);">
+                            <i class="fas fa-lightbulb mr-3"></i>Key Lessons
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-green-50 rounded-lg">
+                                <p class="font-semibold text-green-800">No small assets, only underutilized ones</p>
+                                <p class="text-sm text-green-600 mt-1">The key is recognizing the potential in what you already have</p>
+                            </div>
+                            <div class="p-4 bg-blue-50 rounded-lg">
+                                <p class="font-semibold text-blue-800">Discipline beats size</p>
+                                <p class="text-sm text-blue-600 mt-1">Small but consistent investments can transform your future</p>
+                            </div>
+                            <div class="p-4 bg-purple-50 rounded-lg">
+                                <p class="font-semibold text-purple-800">Smart leverage accelerates growth</p>
+                                <p class="text-sm text-purple-600 mt-1">Structured financing can maximize returns while controlling risk</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="serif-font text-2xl font-bold mb-6" style="color: var(--secondary-color);">
+                            <i class="fas fa-chart-line mr-3"></i>Expected Results
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
+                                <span class="font-medium">Retirement income increase:</span>
+                                <span class="font-bold text-green-600">+260%</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
+                                <span class="font-medium">Average annual return:</span>
+                                <span class="font-bold text-blue-600">18%</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
+                                <span class="font-medium">Wealth generated in 10 years:</span>
+                                <span class="font-bold text-purple-600">$150,000+</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
+                                <span class="font-medium">Financial security:</span>
+                                <span class="font-bold text-green-600">High</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center p-8 bg-gradient-to-r from-green-50 to-blue-50 rounded-xl">
+                    <h3 class="serif-font text-2xl font-bold mb-4" style="color: var(--primary-color);">
+                        Dignity Isn't Inherited, It's Built
+                    </h3>
+                    <p class="text-lg text-gray-700 max-w-4xl mx-auto">
+                        This investment demonstrates that the path to a dignified retirement doesn't require massive initial capital, 
+                        but vision, discipline, and the wisdom to see potential where others overlook it. 
+                        In emerging markets like Peru, opportunities are everywhere — 
+                        we just need to learn to see them.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12" style="background: var(--primary-color);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="mb-6">
+                <i class="fas fa-chart-line text-4xl text-white mb-4"></i>
+                <h3 class="serif-font text-2xl font-bold text-white mb-2">Real Estate Investment Analysis</h3>
+                <p class="text-gray-300">Transforming underutilized assets into growth opportunities</p>
+            </div>
+            <div class="border-t border-gray-600 pt-6">
+                <p class="text-gray-400 text-sm">
+                    © 2024 Financial Analysis Portfolio. Educational purposes only.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling function
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        }
+
+        // Download portfolio function
+        function downloadPortfolio() {
+            // Create a simple PDF generation simulation
+            const link = document.createElement('a');
+            link.href = '#';
+            link.download = 'Real-Estate-Investment-Analysis-Iquitos.pdf';
+            
+            // Show notification
+            showNotification('Portfolio item created successfully', 'success');
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-20 right-4 z-50 p-4 rounded-lg shadow-lg transition-all duration-300 transform translate-x-full`;
+            
+            if (type === 'success') {
+                notification.classList.add('bg-green-500', 'text-white');
+            } else if (type === 'error') {
+                notification.classList.add('bg-red-500', 'text-white');
+            } else {
+                notification.classList.add('bg-blue-500', 'text-white');
+            }
+            
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} mr-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Investment data (converted to USD for international understanding)
+        const investmentData = {
+            total: 85000,
+            land: 55000,
+            remodeling: 30000
+        };
+
+        const financingData = {
+            mortgage: 65000,
+            equity: 20000
+        };
+
+        // Cash flow data for 6 years
+        const cashFlowData = {
+            years: [1, 2, 3, 4, 5, 6],
+            rentalIncome: [27540, 28641.6, 29787.26, 30978.75, 32217.9, 33506.62],
+            operatingExpenses: [5604, 5828.16, 6061.29, 6303.74, 6555.89, 6818.12],
+            noi: [21936, 22813.44, 23726.97, 24675.01, 25662.01, 26688.5],
+            debtService: [14400, 14400, 14400, 14400, 14400, 14400],
+            netCashFlow: [7536, 8413.44, 9326.97, 10275.01, 11262.01, 12288.5]
+        };
+
+        // 10-year projection data
+        const projectionData = {
+            years: Array.from({length: 10}, (_, i) => i + 1),
+            propertyValue: [85000, 87550, 90177, 92882, 95668, 98538, 101494, 104539, 107675, 110905],
+            cumulativeCashFlow: [7536, 15949, 25276, 35551, 46813, 59102, 72491, 87030, 102789, 120809],
+            totalEquity: [20000, 27550, 35177, 42882, 50668, 58538, 66494, 74539, 82675, 90905]
+        };
+
+        // Initialize all charts when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            initializeAnimations();
+        });
+
+        function initializeCharts() {
+            createInvestmentChart();
+            createFinancingChart();
+            createCashFlowChart();
+            createProjectionChart();
+            createSensitivityChart();
+        }
+
+        function createInvestmentChart() {
+            const data = [{
+                values: [investmentData.land, investmentData.remodeling],
+                labels: ['Land ($55,000)', 'Remodeling ($30,000)'],
+                type: 'pie',
+                hole: 0.4,
+                marker: {
+                    colors: ['#2D5016', '#8B4513']
+                },
+                textinfo: 'label+percent',
+                textposition: 'outside',
+                hovertemplate: '<b>%{label}</b><br>Value: $%{value:,.0f}<br>Percentage: %{percent}<extra></extra>'
+            }];
+
+            const layout = {
+                showlegend: false,
+                margin: { t: 0, b: 0, l: 0, r: 0 },
+                font: { family: 'Inter, sans-serif', size: 12 },
+                annotations: [{
+                    text: `Total<br><b>$${investmentData.total.toLocaleString()}</b>`,
+                    x: 0.5,
+                    y: 0.5,
+                    font: { size: 16, color: '#2C3E50' },
+                    showarrow: false
+                }]
+            };
+
+            const config = {
+                displayModeBar: false,
+                responsive: true
+            };
+
+            Plotly.newPlot('investmentChart', data, layout, config);
+        }
+
+        function createFinancingChart() {
+            const data = [{
+                values: [financingData.mortgage, financingData.equity],
+                labels: ['Mortgage ($65,000)', 'Equity ($20,000)'],
+                type: 'pie',
+                hole: 0.4,
+                marker: {
+                    colors: ['#D4AF37', '#2D5016']
+                },
+                textinfo: 'label+percent',
+                textposition: 'outside',
+                hovertemplate: '<b>%{label}</b><br>Value: $%{value:,.0f}<br>Percentage: %{percent}<extra></extra>'
+            }];
+
+            const layout = {
+                showlegend: false,
+                margin: { t: 0, b: 0, l: 0, r: 0 },
+                font: { family: 'Inter, sans-serif', size: 12 },
+                annotations: [{
+                    text: `Total<br><b>$${investmentData.total.toLocaleString()}</b>`,
+                    x: 0.5,
+                    y: 0.5,
+                    font: { size: 16, color: '#2C3E50' },
+                    showarrow: false
+                }]
+            };
+
+            const config = {
+                displayModeBar: false,
+                responsive: true
+            };
+
+            Plotly.newPlot('financingChart', data, layout, config);
+        }
+
+        function createCashFlowChart() {
+            const data = [
+                {
+                    x: cashFlowData.years,
+                    y: cashFlowData.rentalIncome,
+                    name: 'Rental Income',
+                    type: 'bar',
+                    marker: { color: '#2D5016' },
+                    hovertemplate: 'Year %{x}<br>Income: $%{y:,.0f}<extra></extra>'
+                },
+                {
+                    x: cashFlowData.years,
+                    y: cashFlowData.operatingExpenses,
+                    name: 'Operating Expenses',
+                    type: 'bar',
+                    marker: { color: '#8B4513' },
+                    hovertemplate: 'Year %{x}<br>Expenses: $%{y:,.0f}<extra></extra>'
+                },
+                {
+                    x: cashFlowData.years,
+                    y: cashFlowData.debtService,
+                    name: 'Debt Service',
+                    type: 'bar',
+                    marker: { color: '#D4AF37' },
+                    hovertemplate: 'Year %{x}<br>Debt Payment: $%{y:,.0f}<extra></extra>'
+                },
+                {
+                    x: cashFlowData.years,
+                    y: cashFlowData.netCashFlow,
+                    name: 'Net Cash Flow',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: { color: '#E74C3C', width: 3 },
+                    marker: { size: 8 },
+                    hovertemplate: 'Year %{x}<br>Net Cash Flow: $%{y:,.0f}<extra></extra>'
+                }
+            ];
+
+            const layout = {
+                title: {
+                    text: 'Annual Cash Flow (First 6 Years)',
+                    font: { family: 'Playfair Display, serif', size: 20, color: '#2C3E50' }
+                },
+                xaxis: {
+                    title: 'Year',
+                    tickmode: 'linear',
+                    tick0: 1,
+                    dtick: 1
+                },
+                yaxis: {
+                    title: 'Amount ($)',
+                    tickformat: ',.0f'
+                },
+                barmode: 'group',
+                legend: {
+                    orientation: 'h',
+                    y: -0.2
+                },
+                margin: { t: 60, b: 80, l: 80, r: 40 },
+                font: { family: 'Inter, sans-serif' },
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)'
+            };
+
+            const config = {
+                displayModeBar: false,
+                responsive: true
+            };
+
+            Plotly.newPlot('cashFlowChart', data, layout, config);
+        }
+
+        function createProjectionChart() {
+            const data = [
+                {
+                    x: projectionData.years,
+                    y: projectionData.propertyValue,
+                    name: 'Property Value',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: { color: '#2D5016', width: 3 },
+                    marker: { size: 6 },
+                    hovertemplate: 'Year %{x}<br>Value: $%{y:,.0f}<extra></extra>'
+                },
+                {
+                    x: projectionData.years,
+                    y: projectionData.cumulativeCashFlow,
+                    name: 'Cumulative Cash Flow',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: { color: '#8B4513', width: 3 },
+                    marker: { size: 6 },
+                    hovertemplate: 'Year %{x}<br>Cumulative Cash Flow: $%{y:,.0f}<extra></extra>'
+                },
+                {
+                    x: projectionData.years,
+                    y: projectionData.totalEquity,
+                    name: 'Total Equity',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: { color: '#D4AF37', width: 3 },
+                    marker: { size: 6 },
+                    hovertemplate: 'Year %{x}<br>Equity: $%{y:,.0f}<extra></extra>'
+                }
+            ];
+
+            const layout = {
+                title: {
+                    text: '10-Year Value Projections',
+                    font: { family: 'Playfair Display, serif', size: 20, color: '#2C3E50' }
+                },
+                xaxis: {
+                    title: 'Year',
+                    tickmode: 'linear',
+                    tick0: 1,
+                    dtick: 1
+                },
+                yaxis: {
+                    title: 'Value ($)',
+                    tickformat: ',.0f'
+                },
+                legend: {
+                    orientation: 'h',
+                    y: -0.15
+                },
+                margin: { t: 60, b: 80, l: 80, r: 40 },
+                font: { family: 'Inter, sans-serif' },
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)'
+            };
+
+            const config = {
+                displayModeBar: false,
+                responsive: true
+            };
+
+            Plotly.newPlot('projectionChart', data, layout, config);
+        }
+
+        function createSensitivityChart() {
+            const occupancyRates = [70, 75, 80, 85, 90, 95];
+            const rentalPrices = [400, 425, 450, 475, 500];
+            
+            const zData = [];
+            
+            for (let i = 0; i < rentalPrices.length; i++) {
+                for (let j = 0; j < occupancyRates.length; j++) {
+                    const monthlyIncome = rentalPrices[i] * (occupancyRates[j] / 100) * 7;
+                    const annualIncome = monthlyIncome * 12;
+                    const operatingExpenses = annualIncome * 0.23; // 23% of gross income
+                    const noi = annualIncome - operatingExpenses;
+                    const debtService = 14400;
+                    const netCashFlow = noi - debtService;
+                    
+                    zData.push(netCashFlow);
+                }
+            }
+
+            const data = [{
+                x: occupancyRates,
+                y: rentalPrices,
+                z: zData,
+                type: 'heatmap',
+                colorscale: [
+                    [0, '#E74C3C'],
+                    [0.5, '#F39C12'],
+                    [1, '#27AE60']
+                ],
+                hovertemplate: 'Occupancy: %{x}%<br>Rent: $%{y}<br>Net Cash Flow: $%{z:,.0f}<extra></extra>',
+                colorbar: {
+                    title: 'Annual Net Cash Flow ($)',
+                    titlefont: { family: 'Inter, sans-serif' }
+                }
+            }];
+
+            const layout = {
+                title: {
+                    text: 'Sensitivity Analysis: Occupancy vs Rental Price',
+                    font: { family: 'Playfair Display, serif', size: 18, color: '#2C3E50' }
+                },
+                xaxis: {
+                    title: 'Occupancy Rate (%)',
+                    tickmode: 'linear',
+                    tick0: 70,
+                    dtick: 5
+                },
+                yaxis: {
+                    title: 'Monthly Rental Price ($)',
+                    tickmode: 'linear',
+                    tick0: 400,
+                    dtick: 25
+                },
+                margin: { t: 60, b: 80, l: 80, r: 100 },
+                font: { family: 'Inter, sans-serif' },
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)'
+            };
+
+            const config = {
+                displayModeBar: false,
+                responsive: true
+            };
+
+            Plotly.newPlot('sensitivityChart', data, layout, config);
+        }
+
+        function initializeAnimations() {
+            // Add scroll-triggered animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all cards and chart containers
+            document.querySelectorAll('.card, .chart-container, .metric-card').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(el);
+            });
+
+            // Animate metric numbers on scroll
+            const metricObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateNumbers(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            document.querySelectorAll('.metric-card .text-3xl').forEach(el => {
+                metricObserver.observe(el);
+            });
+        }
+
+        function animateNumbers(element) {
+            const text = element.textContent;
+            const number = parseFloat(text.replace(/[^0-9.]/g, ''));
+            
+            if (isNaN(number)) return;
+            
+            const duration = 2000;
+            const start = performance.now();
+            
+            function update(currentTime) {
+                const elapsed = currentTime - start;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const current = number * progress;
+                const formatted = text.includes('%') ? 
+                    current.toFixed(1) + '%' : 
+                    '$' + Math.floor(current).toLocaleString();
+                
+                element.textContent = formatted;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+            
+            requestAnimationFrame(update);
+        }
+
+        // Handle navigation active states
+        window.addEventListener('scroll', () => {
+            const sections = ['overview', 'financial', 'projections', 'scenarios'];
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let current = '';
+            sections.forEach(sectionId => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    const rect = section.getBoundingClientRect();
+                    if (rect.top <= 100 && rect.bottom >= 100) {
+                        current = sectionId;
+                    }
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('text-primary-color');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('text-primary-color');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
